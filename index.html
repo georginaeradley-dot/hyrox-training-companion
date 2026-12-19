@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>HYROX Road to Olympia</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#172033;--muted:#657084;--accent:#3157d5;--line:#e5e9f0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:#111827;color:white;padding:22px 18px 18px}header h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#cbd5e1;font-size:13px}
+main{max-width:760px;margin:auto;padding:16px 14px 90px}.count{display:flex;gap:10px;margin:0 0 14px}.stat{background:#25324a;color:white;border-radius:14px;padding:12px;flex:1}.stat strong{display:block;font-size:22px}.stat span{font-size:11px;color:#cbd5e1}
+nav{position:sticky;top:0;background:var(--bg);padding:8px 0;display:flex;gap:8px;z-index:2}
+nav button{flex:1;border:1px solid var(--line);background:white;padding:11px 6px;border-radius:10px;font-weight:600;color:var(--muted)}
+nav button.active{background:var(--accent);color:white;border-color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;margin:0 0 12px;box-shadow:0 2px 8px #17203308}
+h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:14px 0 6px}.muted{color:var(--muted);font-size:13px;line-height:1.5}
+.tag{display:inline-block;background:#eef2ff;color:#2946ae;padding:5px 8px;border-radius:7px;font-size:11px;font-weight:700;margin-bottom:8px}
+button.primary{background:var(--accent);color:white;border:0;border-radius:10px;padding:11px 14px;font-weight:650}
+button.secondary{background:white;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink)}
+input,textarea,select{width:100%;padding:10px;border:1px solid #d7dce5;border-radius:9px;font:inherit;margin:5px 0 10px;background:white}
+label{font-size:12px;font-weight:650;color:var(--muted)}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.session{padding:12px 0;border-top:1px solid var(--line)}.session:first-of-type{border-top:0}
+.hidden{display:none}.done{color:#16804a;font-weight:700}.small{font-size:12px}
+ul{padding-left:19px;line-height:1.55}li{margin:3px 0}
+@media(min-width:650px){main{padding-top:22px}.card{padding:20px}}
+</style>
+</head>
+<body>
+<header><h1>HYROX: Road to Olympia</h1><p>Mixed Doubles Open · Saturday 24 April 2027</p></header>
+<main>
+<div class="count">
+ <div class="stat"><strong id="days">—</strong><span>DAYS TO RACE</span></div>
+ <div class="stat"><strong id="completed">0</strong><span>SESSIONS LOGGED</span></div>
+ <div class="stat"><strong id="week">—</strong><span>TRAINING WEEK</span></div>
+</div>
+<nav>
+<button class="active" data-tab="today">Today</button><button data-tab="plan">Programme</button><button data-tab="progress">Progress</button>
+</nav>
+<section id="today">
+ <div class="card" id="todayCard"></div>
+ <div class="card"><h2>Starting weights</h2><p class="muted">These are trial starting points, not targets. Use a load that lets you complete every rep with good technique and 2–3 reps left in reserve. Reduce the load if form changes.</p>
+ <ul><li>Squat: bodyweight or 20kg bar</li><li>Romanian deadlift: 2 × 8kg dumbbells</li><li>Lunges: bodyweight or 2 × 4kg</li><li>Lat pulldown / cable row: 15kg</li><li>Shoulder press: 2 × 4kg</li><li>Farmer’s carry: 2 × 12kg</li><li>Sled: start light; build gradually on your gym’s surface</li></ul></div>
+</section>
+<section id="plan" class="hidden"><div class="card"><h2>Weekly structure</h2><p class="muted">Monday rest · Tuesday intervals · Wednesday strength · Thursday easy run · Friday HYROX conditioning · Saturday rest · Sunday coached HYROX session. If Sunday's class is particularly hard, reduce Friday's work.</p></div><div id="weeks"></div></section>
+<section id="progress" class="hidden"><div class="card"><h2>Log a session</h2>
+<label for="logdate">Date</label><input id="logdate" type="date">
+<label for="logtype">Session</label><select id="logtype"><option>Tuesday intervals</option><option>Wednesday strength</option><option>Thursday easy run</option><option>Friday HYROX conditioning</option><option>Sunday coached class</option></select>
+<div class="row"><div><label for="duration">Duration (minutes)</label><input id="duration" type="number" min="0" placeholder="e.g. 55"></div><div><label for="load">Key weight used (kg)</label><input id="load" type="number" min="0" step="0.5" placeholder="e.g. 12"></div></div>
+<label for="notes">Notes (pace, reps, how it felt)</label><textarea id="notes" rows="3" placeholder="Add your session notes…"></textarea>
+<button class="primary" id="save">Save session</button>
+</div><div class="card"><h2>Training history</h2><div id="history" class="muted">No sessions logged yet.</div></div></section>
+</main>
+<script>
+const start = new Date('2026-12-21T12:00:00'), race = new Date('2027-04-24T12:00:00');
+const interval = ['6 × 400m · 90 sec recovery','6 × 400m · 90 sec recovery','8 × 400m · 75 sec recovery','5 × 400m · 90 sec recovery (lighter week)','5 × 800m · 2 min recovery','5 × 800m · 2 min recovery','6 × 800m · 90 sec recovery','4 × 800m · 2 min recovery (lighter week)','4 × 1km · 2 min recovery','4 × 1km · 2 min recovery','5 × 1km · 90 sec recovery','3 × 1km · 2 min recovery (lighter week)','5 × 1km · 90 sec recovery','5 × 1km · 90 sec recovery','6 × 1km · 90 sec recovery','4 × 800m · 2 min recovery','4 × 400m · 90 sec recovery','20 min easy + 3 relaxed strides'];
+const easy = [6,7,7,5,8,8,9,6,9,10,10,7,9,10,8,7,6,0];
+const strength = [
+'Squat 3×8 · RDL 3×8 · lunges 2×10 steps · lat pulldown 3×10 · cable row 3×10 · shoulder press 2×10 · farmer’s carry 3×30m · plank 3×30s',
+'Squat 3×8 · RDL 3×8 · lunges 2×10 steps · lat pulldown 3×10 · cable row 3×10 · shoulder press 2×10 · farmer’s carry 3×30m · plank 3×30s',
+'Squat 3×8 · RDL 3×8 · lunges 2×10 steps · lat pulldown 3×10 · cable row 3×10 · shoulder press 2×10 · farmer’s carry 3×30m · plank 3×30s',
+'Deload: repeat the movements for 2 sets each, comfortably',
+'Squat 4×6 · RDL 3×8 · Bulgarian split squat 3×8/leg · pulldown 3×10 · row 3×10 · carry 4×40m',
+'Squat 4×6 · RDL 3×8 · Bulgarian split squat 3×8/leg · pulldown 3×10 · row 3×10 · carry 4×40m',
+'Squat 4×6 · RDL 3×8 · Bulgarian split squat 3×8/leg · pulldown 3×10 · row 3×10 · carry 4×40m',
+'Deload: 2 sets each, comfortably',
+'Squat 4×5 · RDL 3×6 · walking lunges 3×20 steps · pulldown 3×8 · row 3×10 · wall balls 3×20 · carry 3×60m',
+'Squat 4×5 · RDL 3×6 · walking lunges 3×20 steps · pulldown 3×8 · row 3×10 · wall balls 3×20 · carry 3×60m',
+'Squat 4×5 · RDL 3×6 · walking lunges 3×20 steps · pulldown 3×8 · row 3×10 · wall balls 3×20 · carry 3×60m',
+'Deload: 2 sets each, comfortably',
+'Squat 3×5 · RDL 3×6 · split squat 2×8/leg · pulldown 3×8 · wall balls 3×25 · carry 2×100m',
+'Squat 3×5 · RDL 3×6 · split squat 2×8/leg · pulldown 3×8 · wall balls 3×25 · carry 2×100m',
+'Squat 3×5 · RDL 3×6 · split squat 2×8/leg · pulldown 3×8 · wall balls 3×25 · carry 2×100m',
+'Reduce to 2 sets; keep everything light and crisp',
+'Reduce to 2 sets; keep everything light and crisp',
+'No heavy strength work'
+];
+const friday = [
+'3 rounds: 400m run · 250m SkiErg · 15 wall balls · 20m farmer’s carry · 10 burpee broad jumps. Rest 90 sec.',
+'3 rounds: 400m run · 250m SkiErg · 15 wall balls · 20m farmer’s carry · 10 burpee broad jumps. Rest 90 sec.',
+'3 rounds: 400m run · 250m SkiErg · 15 wall balls · 20m farmer’s carry · 10 burpee broad jumps. Rest 90 sec.',
+'2 rounds, controlled effort',
+'3 rounds: 500m run · 25m sled push · 25m sled pull · 250m row · 20m carry · 15 wall balls',
+'3 rounds: 500m run · 25m sled push · 25m sled pull · 250m row · 20m carry · 15 wall balls',
+'3 rounds: 500m run · 25m sled push · 25m sled pull · 250m row · 20m carry · 15 wall balls',
+'2 rounds, controlled effort',
+'3 rounds: 800m run · 500m SkiErg · 25m sled push · 25m sled pull · 20m burpee broad jumps · 500m row · 20m carry',
+'3 rounds: 800m run · 500m SkiErg · 25m sled push · 25m sled pull · 20m burpee broad jumps · 500m row · 20m carry',
+'3 rounds: 800m run · 500m SkiErg · 25m sled push · 25m sled pull · 20m burpee broad jumps · 500m row · 20m carry',
+'2 rounds, controlled effort',
+'Partial simulation A: 1km run, 1km SkiErg, 1km run, 50m sled push, 1km run, 50m sled pull, 1km run, 80m burpee broad jumps. Share station work with partner.',
+'Partial simulation B: 1km run, 1km row, 1km run, 200m farmer’s carry, 1km run, 100m sandbag lunges, 1km run, 100 wall balls. Share station work with partner.',
+'Repeat A or B, not both',
+'3 rounds: 800m run + one station; controlled',
+'20 min easy primer only',
+'Rest'
+];
+const names=['Foundation','Foundation','Foundation','Recovery','Build','Build','Build','Recovery','Strength endurance','Strength endurance','Strength endurance','Recovery','Race-specific','Race-specific','Race-specific','Taper','Taper','Race week'];
+function weekNum(){return Math.max(0,Math.min(18,Math.floor((new Date()-start)/604800000)+1))}
+function dayPlan(d,w){
+ const n=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d];
+ if(d===1||d===6)return [n,'Rest day','Rest or gentle mobility. Prioritise sleep and recovery.'];
+ if(d===2)return [n,'Running intervals',interval[w-1]+' · Warm up 10 min and cool down 5–10 min. Run hard but controlled, never sprint.'];
+ if(d===3)return [n,'Strength',strength[w-1]+'. Use conservative loads and leave 2–3 reps in reserve.'];
+ if(d===4)return [n,'Easy endurance run',easy[w-1] ? easy[w-1]+'km at conversational effort.' : '20–25 min very easy.'];
+ if(d===5)return [n,'HYROX conditioning',friday[w-1]];
+ return [n,'Coached HYROX class','Focus on technique, station efficiency, transitions and partner practice. Reduce intensity during taper weeks.'];
+}
+function render(){
+ const now=new Date(), w=weekNum(), d=now.getDay(), days=Math.ceil((race-now)/86400000);
+ document.getElementById('days').textContent=Math.max(0,days);
+ document.getElementById('week').textContent=w?`${w}/18`:'Starts 21 Dec';
+ const logs=JSON.parse(localStorage.getItem('hyroxLogs')||'[]');
+ document.getElementById('completed').textContent=logs.length;
+ const card=document.getElementById('todayCard');
+ if(w===0){card.innerHTML='<span class="tag">GET READY</span><h2>Your programme starts Monday 21 December</h2><p class="muted">Use this week to get familiar with the app, check your gym access and keep training comfortable.</p>';}
+ else if(w>18){card.innerHTML='<span class="tag">RACE DAY</span><h2>Race day: Saturday 24 April</h2><p>Trust your preparation, communicate with your partner and enjoy it.</p>';}
+ else {const p=dayPlan(d,w);card.innerHTML=`<span class="tag">WEEK ${w} · ${names[w-1]}</span><h2>${p[0]}: ${p[1]}</h2><p>${p[2]}</p><button class="primary" id="logToday">Log this session</button>`;document.getElementById('logToday').onclick=()=>{document.querySelector('[data-tab="progress"]').click();document.getElementById('logtype').value=({2:'Tuesday intervals',3:'Wednesday strength',4:'Thursday easy run',5:'Friday HYROX conditioning',0:'Sunday coached class'})[d]||'Tuesday intervals';};}
+ const weeks=document.getElementById('weeks');weeks.innerHTML='';
+ for(let i=1;i<=18;i++){let box=document.createElement('div');box.className='card';box.innerHTML=`<span class="tag">WEEK ${i} · ${names[i-1]}</span><h2>${new Date(start.getTime()+(i-1)*604800000).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</h2><div class="session"><b>Tuesday · Intervals</b><p class="muted">${interval[i-1]}</p></div><div class="session"><b>Wednesday · Strength</b><p class="muted">${strength[i-1]}</p></div><div class="session"><b>Thursday · Easy run</b><p class="muted">${easy[i-1]?easy[i-1]+'km conversational':'20–25 min very easy'}</p></div><div class="session"><b>Friday · Conditioning</b><p class="muted">${friday[i-1]}</p></div><div class="session"><b>Sunday · Coached class</b><p class="muted">Technique, station practice and partner transitions; scale to recovery and phase.</p></div>`;weeks.appendChild(box);}
+ renderHistory();
+}
+function renderHistory(){const logs=JSON.parse(localStorage.getItem('hyroxLogs')||'[]');document.getElementById('history').innerHTML=logs.length?logs.slice().reverse().map(x=>`<div class="session"><b>${x.type}</b> · ${x.date}<p class="muted">${x.duration?x.duration+' min · ':''}${x.load?x.load+'kg · ':''}${x.notes||'No notes'}</p></div>`).join(''):'No sessions logged yet.';}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');['today','plan','progress'].forEach(t=>document.getElementById(t).classList.toggle('hidden',t!==b.dataset.tab));});
+document.getElementById('save').onclick=()=>{const logs=JSON.parse(localStorage.getItem('hyroxLogs')||'[]');logs.push({date:document.getElementById('logdate').value||new Date().toISOString().slice(0,10),type:document.getElementById('logtype').value,duration:document.getElementById('duration').value,load:document.getElementById('load').value,notes:document.getElementById('notes').value});localStorage.setItem('hyroxLogs',JSON.stringify(logs));document.getElementById('duration').value='';document.getElementById('load').value='';document.getElementById('notes').value='';render();alert('Session saved on this device.');};
+document.getElementById('logdate').value=new Date().toISOString().slice(0,10);render();
+</script>
+</body></html>
